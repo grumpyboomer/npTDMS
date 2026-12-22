@@ -491,6 +491,26 @@ def test_can_write_floats_from_list():
     assert output_data[2] == input_data[2]
 
 
+@pytest.mark.parametrize("input_data", [
+    [0, 0.1, 0.2],
+    [1, 2, -2.5],
+    [1, float("inf")],
+    [1, np.float32(2.5)],
+    [True, 0.5],
+])
+def test_can_write_floats_from_list_starting_with_int(input_data):
+    output_file = BytesIO()
+    with TdmsWriter(output_file) as tdms_writer:
+        tdms_writer.write_segment([ChannelObject("group", "data", input_data)])
+
+    output_file.seek(0)
+    channel = TdmsFile(output_file)["group"]["data"]
+
+    assert channel.data_type == types.DoubleFloat
+    assert channel.dtype == np.float64
+    np.testing.assert_array_equal(channel.data, input_data)
+
+
 def test_can_write_ints_from_list():
     test_cases = [
         (np.int8, types.Int8, [0, 1]),

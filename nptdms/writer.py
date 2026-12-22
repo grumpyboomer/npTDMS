@@ -528,6 +528,10 @@ def _infer_dtype(data):
     if data and isinstance(data[0], int):
         max_value = max(data)
         min_value = min(data)
+        if not all(isinstance(value, (int, np.integer, np.bool_)) for value in data):
+            # Only the first value is known to be an int. Using an integer
+            # type would discard the fractional part of the others.
+            return np.dtype('float64')
         if max_value >= 2**63 and min_value >= 0:
             return np.dtype('uint64')
         elif max_value >= 2**32 or min_value < -1 * 2**31:
